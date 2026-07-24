@@ -16,17 +16,15 @@ This project follows 5 stages :
 
 Currently working on **STAGE 4 - Deployment**.
 
-# AI-assisted development methodology
+## AI-assisted development methodology
 
-This project was built with AI coding assistants (primarily Claude Code), following a structured human-in-the-loop approach designed to keep the human developer in control of architecture and quality decisions.
-
-Key practices applied throughout:
-  - **Two execution modes** — Standard (agent autonomy) or Strict Maintainer (ReAct: align → plan → code → verify, with human approval at each gate). Chosen explicitly per task.
-  - **Reason before Act** — In Strict mode, design decisions are approved before any file is touched.
-  - **Persistent plans** — Each non-trivial feature produces a timestamped `plans/` file before edits, making the decision trail auditable across sessions.
-  - **Soft QA gates** — `/skill-verifying-code` and `/skill-verifying-test` produce a rule-by-rule binary verdict (✅/❌) before any task is marked done. ⚠️ Enforcement relies on the agent respecting the verdict rather than a hard technical block — a known limitation, with hooks and CI branch protection identified as the next step toward hard gates.
-  - **Hard limits on agent autonomy** — No commits, max 3 files per task, escalate tio user after 2 failed verifications.
-  - **Agent-agnostic by design** — `AGENTS.md` defines rules applicable to any AI coding assistant; `CLAUDE.md` adds Claude Code-specific affordances. `.claude/commands/` defines reusable skills (`/skill-coding`, `/skill-verifying-code`, `/skill-verifying-test`, etc.) invoked at fixed points in the workflow.
+Built with Claude Code following a structured human-in-the-loop approach where the human retains all architecture and quality decisions.
+  - **Two explicit modes per task.** Standard (agent autonomy) for trivial tasks; Strict for non-trivial features, with three human-gated phases: REASON (collaborative alignment on objectives → system-level path → detailed plan, each approved before proceeding), PERSIST (plan written to a timestamped file before any edit, cf. next point), and ACT (implement → verify → fix, with escalation after 2 failed passes). Full workflow in `AGENTS.md`.
+  - **Plan before code.** In Strict mode, a timestamped plan file is approved before any file is edited — creating an auditable decision trail across sessions.
+  - **Code and tests are never mixed in one agent step.** Either TDD or code-first, but always sequentially with a human checkpoint between.
+  - **Soft QA gates.** `/skill-verifying-code` and `/skill-verifying-test` produce a rule-by-rule binary verdict (✅/❌) before any task is marked done. Hard enforcement via hooks and CI is the identified next step.
+  - **Hard limits on agent autonomy.** The agent never commits code, touches at most 3 source files per task without re-scoping, and escalates to the human after 2 failed verification passes rather than looping indefinitely.
+  - **Agent-agnostic rules, tool-specific extensions.** `AGENTS.md` for any agent; `CLAUDE.md` for Claude Code specifics; `.claude/commands/` for reusable skills invoked at each work phase.
 
 # Stack
 
