@@ -134,15 +134,20 @@ frontend/
       globals.css     Tailwind base styles
     components/
       ui/             shadcn/ui generated components (button, badge, card, …)
-      BigNumber.tsx   reusable stat card: type ('total_count'|'average_rating'|'total_votes'), value, optional children slot
-      MovieList.tsx   movie list with sortable column headers (rating, votes, year); accepts sortBy/sortDirection/onSortChange props; sorting is server-side
-      SortableColumnHeader.tsx  clickable column header button with ArrowUp/ArrowDown/ArrowUpDown icon; active column highlighted
-      FilterChips.tsx always-visible active filter chips with remove buttons
-      FilterPanel.tsx filter controls: genre Select, year inputs (cross-validated: min≤max), rating Slider, votes Select
-      IntentInput.tsx Stage 3 natural-language filter input: textarea, Submit button, loading state, displays LLM clarification message
+      BigNumber.tsx   reusable stat card with gold gradient (type, value, optional children)
+      MovieList.tsx   movie list with sortable columns (rating, votes, year) — sorted server-side
+      SortableColumnHeader.tsx  clickable column header with sort direction indicator
+      FilterChip.tsx  reusable filter chip component (active and pending states)
+      FilterChips.tsx active filter chips layout (main area on mobile, sheet on all screens)
+      FilterRecap.tsx sticky recap block (active/pending pairs + Apply/Discard/Clear buttons)
+      FilterPanel.tsx filter controls (genre, year, rating, votes) with sticky recap at top
+      IntentInput.tsx natural-language filter input (textarea, loading state, LLM message display)
+      GenreMultiSelect.tsx  multi-select dropdown for genre filtering
+      MiniScoreBars.tsx rating distribution visualization (mini bar chart)
     lib/
-      types.ts        TS interfaces mirroring API Pydantic schemas; includes SortField and SortDirection type aliases
-      api.ts          fetchMoviesStat(filters), fetchMovies(filters), fetchIntent(intentText, currentFilters)
+      types.ts        TypeScript interfaces matching API schemas
+      api.ts          fetchMoviesStat(), fetchMovies(), fetchIntent()
+      filterSlots.ts  buildFilterSlots() helper for active/pending chip diffing
       utils.ts        shadcn/ui class merging utility (cn)
   .env.local          gitignored — NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
