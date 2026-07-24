@@ -7,14 +7,14 @@ The goal of this project is to replace traditional filters (checkbox, dropdowns,
 # Stages of the project
 
 This project follows 5 stages :
-  **STAGE 0 - Prerequisites**: build infrastructure, make documentation (README.md), make the project AI-ready (AGENTS.md, TESTING.md)
-  **STAGE 1 - Backend**: build the backend (IMDb data, SQLite, Python/FastAPI, endpoints accepting filters as structured objects)
-  **STAGE 2 - Frontend**: build the frontend (React/Next.js, Tailwind CSS, a dashboard with Big Numbers dataviz and traditional filters, requests to backend with filters sent as structured objects)
-  **STAGE 3 - Intent filtering**: add NLP intent filtering — a `/intent` endpoint transforms raw natural language text into the same structured filter objects used by Stage 2
-  **STAGE 4 - Deployment**: deploy the MVP as a live demo (Fly.io for the backend, Vercel for the frontend)
-  **STAGE 5 - Scaling**: add many filters to evaluate scalability of the approach
+  - ✅ **STAGE 0 - Prerequisites**: build infrastructure, make documentation (README.md), make the project AI-ready (AGENTS.md, TESTING.md)
+  - ✅ **STAGE 1 - Backend**: build the backend (IMDb data, SQLite, Python/FastAPI, endpoints accepting filters as structured objects)
+  - ✅ **STAGE 2 - Frontend**: build the frontend (React/Next.js, Tailwind CSS, a dashboard with Big Numbers dataviz and traditional filters, requests to backend with filters sent as structured objects)
+  - ✅ **STAGE 3 - Intent filtering**: add NLP intent filtering — a `/intent` endpoint transforms raw natural language text into the same structured filter objects used by Stage 2
+  - 🚧 **STAGE 4 - Deployment**: deploy the MVP as a live demo (Fly.io for the backend, Vercel for the frontend)
+  - **STAGE 5 - Scaling**: add many filters to evaluate scalability of the approach
 
-The current stage is **STAGE 3 - Intent filtering**
+Currently working on **STAGE 4 - Deployment**.
 
 # Stack
 
@@ -51,15 +51,20 @@ The current stage is **STAGE 3 - Intent filtering**
       globals.css       Tailwind base styles
     components/
       ui/               shadcn/ui generated components
-      BigNumber.tsx     reusable stat card (type, value, optional children)
+      BigNumber.tsx     reusable stat card with gold gradient (type, value, optional children)
       MovieList.tsx     movie list with sortable columns (rating, votes, year) — sorted server-side
       SortableColumnHeader.tsx  clickable column header with sort direction indicator
-      FilterChips.tsx   active filter chips (always visible, removable)
-      FilterPanel.tsx   filter controls (genre, year, rating, votes)
+      FilterChip.tsx    reusable filter chip component (active and pending states)
+      FilterChips.tsx   active filter chips layout (main area on mobile, sheet on all screens)
+      FilterRecap.tsx   sticky recap block (active/pending pairs + Apply/Discard/Clear buttons)
+      FilterPanel.tsx   filter controls (genre, year, rating, votes) with sticky recap at top
       IntentInput.tsx   natural-language filter input (textarea, loading state, LLM message display)
+      GenreMultiSelect.tsx  multi-select dropdown for genre filtering
+      MiniScoreBars.tsx rating distribution visualization (mini bar chart)
     lib/
       types.ts          TypeScript interfaces matching API schemas
       api.ts            fetchMoviesStat(), fetchMovies(), fetchIntent()
+      filterSlots.ts    buildFilterSlots() helper for active/pending chip diffing
   .env.local            gitignored — set NEXT_PUBLIC_API_URL
 ```
 
