@@ -21,13 +21,13 @@ function toQueryString(filters: FilterParams): string {
 }
 
 export async function fetchMoviesStat(filters: FilterParams): Promise<MoviesStatOut> {
-  const res = await fetch(`${API_BASE_URL}/api/movies/stat${toQueryString(filters)}`)
+  const res = await fetch(`${API_BASE_URL}/api/v1/movies/stat${toQueryString(filters)}`)
   if (!res.ok) throw new Error(`fetchMoviesStat failed: ${res.status}`)
   return res.json()
 }
 
 export async function fetchMovies(filters: FilterParams): Promise<MovieOut[]> {
-  const res = await fetch(`${API_BASE_URL}/api/movies${toQueryString(filters)}`)
+  const res = await fetch(`${API_BASE_URL}/api/v1/movies${toQueryString(filters)}`)
   if (!res.ok) throw new Error(`fetchMovies failed: ${res.status}`)
   return res.json()
 }
@@ -35,7 +35,7 @@ export async function fetchMovies(filters: FilterParams): Promise<MovieOut[]> {
 export async function fetchIntent(intentText: string, currentFilters: FilterParamsBody): Promise<IntentOut> {
   const params = toSearchParams(currentFilters)
   params.set("intent_text", intentText)
-  const res = await fetch(`${API_BASE_URL}/api/intent?${params.toString()}`)
+  const res = await fetch(`${API_BASE_URL}/api/v1/intent?${params.toString()}`)
   if (!res.ok) throw new Error(`fetchIntent failed: ${res.status}`)
   return res.json()
 }

@@ -93,9 +93,9 @@ Scope filter applied at ETL time: `titleType = 'movie'` and `numVotes >= 1000` (
 
 | Endpoint | Stage | Purpose |
 |---|---|---|
-| `GET /api/movies` | 1 | Returns paginated movies matching a structured filter object; supports `sort_by` and `sort_direction` query params (Stage 2) |
-| `GET /api/movies/stat` | 1 | Returns stats (total count, average rating, total votes, rating distribution) for a filter |
-| `GET /api/intent` | 3 | Accepts raw natural language text + current filter state, returns a structured filter object (LLM API call, server-side) |
+| `GET /api/v1/movies` | 1 | Returns paginated movies matching a structured filter object; supports `sort_by` and `sort_direction` query params (Stage 2) |
+| `GET /api/v1/movies/stat` | 1 | Returns stats (total count, average rating, total votes, rating distribution) for a filter |
+| `GET /api/v1/intent` | 3 | Accepts raw natural language text + current filter state, returns a structured filter object (LLM API call, server-side) |
 
 The structured filter object is the shared contract between frontend and backend. Its shape is defined by a Pydantic model in the backend and reused across all three endpoints.
 
@@ -116,15 +116,15 @@ api/
     schemas.py        Pydantic models (FilterParams + SortField/SortDirection enums, MovieOut, MoviesStatOut, …)
     routers/
       __init__.py     shared apply_filters() helper
-      movies.py       GET /api/movies — dynamic sort via sort_by + sort_direction query params
-      movies_stat.py  GET /api/movies/stat
-      intent.py       GET /api/intent (Stage 3)
+      movies.py       GET /api/v1/movies — dynamic sort via sort_by + sort_direction query params
+      movies_stat.py  GET /api/v1/movies/stat
+      intent.py       GET /api/v1/intent (Stage 3)
   scripts/
     etl.py            one-time ETL: download IMDb TSVs → SQLite
   tests/
     conftest.py       shared async client fixture
     test_main.py      GET /health, CORS middleware
-    test_routers.py   GET /api/movies, GET /api/movies/stat
+    test_routers.py   GET /api/v1/movies, GET /api/v1/movies/stat
   data/               gitignored
 frontend/
   src/
@@ -193,7 +193,7 @@ pnpm tsc --noEmit
 
 **Filter surface (Stage 1–2)**: genre, year range, minimum rating, minimum vote count. People-based filters (director, actor) planned for Stage 5.
 
-**Movie list sort (Stage 2)**: `GET /api/movies` accepts `sort_by` (`average_rating` | `num_votes` | `start_year`, default `average_rating`) and `sort_direction` (`asc` | `desc`, default `desc`) query params. The frontend `MovieList` component renders clickable column headers that toggle direction or switch column; clicking triggers a new fetch with updated `FilterParams`. Sorting is entirely server-side — the frontend never reorders the response array.
+**Movie list sort (Stage 2)**: `GET /api/v1/movies` accepts `sort_by` (`average_rating` | `num_votes` | `start_year`, default `average_rating`) and `sort_direction` (`asc` | `desc`, default `desc`) query params. The frontend `MovieList` component renders clickable column headers that toggle direction or switch column; clicking triggers a new fetch with updated `FilterParams`. Sorting is entirely server-side — the frontend never reorders the response array.
 
 **Movies stat (Stage 1–2)**: total matching films, average rating, total votes, rating distribution (9 buckets from 1-2 to 9-10).
 

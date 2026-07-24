@@ -137,7 +137,7 @@ For error conditions, test both the failure case AND the success boundary case.
 
 Integration tests hit the real FastAPI app via an async test client. Each test exercises a full request/response cycle against an in-memory SQLite database seeded per test class.
 
-Test files mirror the endpoint they cover (`test_routers.py` → `/api/movies` and `/api/movies/stat`, `test_intent.py` → `/api/intent`). The LLM call in the intent router is mocked via `unittest.mock.patch` so tests are deterministic and free.
+Test files mirror the endpoint they cover (`test_routers.py` → `/api/v1/movies` and `/api/v1/movies/stat`, `test_intent.py` → `/api/v1/intent`). The LLM call in the intent router is mocked via `unittest.mock.patch` so tests are deterministic and free.
 
 ## Project's Test Stack
 
@@ -148,8 +148,8 @@ Test files mirror the endpoint they cover (`test_routers.py` → `/api/movies` a
 Test files live in `./api/tests/`:
 - `conftest.py` — shared async client fixture
 - `test_main.py` — `GET /health`, CORS middleware
-- `test_routers.py` — `GET /api/movies`, `GET /api/movies/stat`
-- `test_intent.py` — `GET /api/intent` (happy path, ambiguity, daily cap)
+- `test_routers.py` — `GET /api/v1/movies`, `GET /api/v1/movies/stat`
+- `test_intent.py` — `GET /api/v1/intent` (happy path, ambiguity, daily cap)
 
 ### Frontend
 

@@ -17,7 +17,7 @@ class TestGetMovies:
             await test_db_session.commit()
 
         async def test_should_return_movies(self, test_client):
-            response = await test_client.get("/api/movies")
+            response = await test_client.get("/api/v1/movies")
             assert response.status_code == 200
             assert len(response.json()) == 1
 
@@ -53,19 +53,19 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_filter_to_movies_matching_any_genre_when_multiple_provided(self, test_client):
-                movies = (await test_client.get("/api/movies",
+                movies = (await test_client.get("/api/v1/movies",
                     params={"genres_or": ["Action", "Comedy"], "limit": 100})).json()
                 assert len(movies) == 4
                 assert sorted(m["id"] for m in movies) == ["tt0000001", "tt0000002", "tt0000003", "tt0000005"]
 
             async def test_should_filter_to_movies_of_that_genre_when_single_provided(self, test_client):
-                movies = (await test_client.get("/api/movies",
+                movies = (await test_client.get("/api/v1/movies",
                     params={"genres_or": ["Action"], "limit": 100})).json()
                 assert len(movies) == 3
                 assert sorted(m["id"] for m in movies) == ["tt0000001", "tt0000002", "tt0000005"]
 
             async def test_should_return_all_movies_when_omitted(self, test_client):
-                data = (await test_client.get("/api/movies/stat")).json()
+                data = (await test_client.get("/api/v1/movies/stat")).json()
                 assert data["total_count"] == 5
 
         class TestGenresAndParam:
@@ -75,19 +75,19 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_filter_to_movies_matching_all_genres_when_multiple_provided(self, test_client):
-                movies = (await test_client.get("/api/movies",
+                movies = (await test_client.get("/api/v1/movies",
                     params={"genres_and": ["Action", "Comedy"], "limit": 100})).json()
                 assert len(movies) == 1
                 assert movies[0]["id"] == "tt0000001"
 
             async def test_should_filter_to_movies_of_that_genre_when_single_provided(self, test_client):
-                movies = (await test_client.get("/api/movies",
+                movies = (await test_client.get("/api/v1/movies",
                     params={"genres_and": ["Action"], "limit": 100})).json()
                 assert len(movies) == 3
                 assert sorted(m["id"] for m in movies) == ["tt0000001", "tt0000002", "tt0000005"]
 
             async def test_should_return_all_movies_when_omitted(self, test_client):
-                data = (await test_client.get("/api/movies/stat")).json()
+                data = (await test_client.get("/api/v1/movies/stat")).json()
                 assert data["total_count"] == 5
 
         class TestGenresCombinedParam:
@@ -97,7 +97,7 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_apply_both_or_and_and_filters_simultaneously(self, test_client):
-                movies = (await test_client.get("/api/movies",
+                movies = (await test_client.get("/api/v1/movies",
                     params={"genres_and": ["Action"], "genres_or": ["Comedy", "Drama"], "limit": 100})).json()
                 assert len(movies) == 2
                 assert sorted(m["id"] for m in movies) == ["tt0000001", "tt0000002"]
@@ -117,12 +117,12 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_filter_to_movies_from_year_onwards_when_provided(self, test_client):
-                movies = (await test_client.get("/api/movies", params={"year_min": 2000, "limit": 100})).json()
+                movies = (await test_client.get("/api/v1/movies", params={"year_min": 2000, "limit": 100})).json()
                 assert len(movies) == 1
                 assert movies[0]["id"] == "tt0000002"
 
             async def test_should_return_all_movies_when_omitted(self, test_client):
-                data = (await test_client.get("/api/movies/stat")).json()
+                data = (await test_client.get("/api/v1/movies/stat")).json()
                 assert data["total_count"] == 2
 
         class TestYearMaxParam:
@@ -139,21 +139,21 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_filter_to_movies_up_to_year_when_provided(self, test_client):
-                movies = (await test_client.get("/api/movies", params={"year_max": 1990, "limit": 100})).json()
+                movies = (await test_client.get("/api/v1/movies", params={"year_max": 1990, "limit": 100})).json()
                 assert len(movies) == 1
                 assert movies[0]["id"] == "tt0000001"
 
             async def test_should_return_all_movies_when_omitted(self, test_client):
-                data = (await test_client.get("/api/movies/stat")).json()
+                data = (await test_client.get("/api/v1/movies/stat")).json()
                 assert data["total_count"] == 2
 
         class TestYearRangeConstraint:
             async def test_should_return_422_when_year_min_exceeds_year_max(self, test_client):
-                response = await test_client.get("/api/movies", params={"year_min": 2020, "year_max": 2010})
+                response = await test_client.get("/api/v1/movies", params={"year_min": 2020, "year_max": 2010})
                 assert response.status_code == 422
 
             async def test_should_accept_equal_year_min_and_year_max(self, test_client):
-                response = await test_client.get("/api/movies", params={"year_min": 2020, "year_max": 2020})
+                response = await test_client.get("/api/v1/movies", params={"year_min": 2020, "year_max": 2020})
                 assert response.status_code == 200
 
     class TestRatingMinParam:
@@ -170,12 +170,12 @@ class TestGetMovies:
             await test_db_session.commit()
 
         async def test_should_filter_to_movies_above_rating_when_provided(self, test_client):
-            movies = (await test_client.get("/api/movies", params={"rating_min": 8.0, "limit": 100})).json()
+            movies = (await test_client.get("/api/v1/movies", params={"rating_min": 8.0, "limit": 100})).json()
             assert len(movies) == 1
             assert movies[0]["id"] == "tt0000001"
 
         async def test_should_return_all_movies_when_omitted(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert data["total_count"] == 2
 
     class TestVotesMinParam:
@@ -192,12 +192,12 @@ class TestGetMovies:
             await test_db_session.commit()
 
         async def test_should_filter_to_movies_above_votes_when_provided(self, test_client):
-            movies = (await test_client.get("/api/movies", params={"votes_min": 100000, "limit": 100})).json()
+            movies = (await test_client.get("/api/v1/movies", params={"votes_min": 100000, "limit": 100})).json()
             assert len(movies) == 1
             assert movies[0]["id"] == "tt0000001"
 
         async def test_should_return_all_movies_when_omitted(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert data["total_count"] == 2
 
     class TestLimitParam:
@@ -214,11 +214,11 @@ class TestGetMovies:
             await test_db_session.commit()
 
         async def test_should_return_exactly_n_movies_when_provided(self, test_client):
-            movies = (await test_client.get("/api/movies", params={"limit": 5})).json()
+            movies = (await test_client.get("/api/v1/movies", params={"limit": 5})).json()
             assert len(movies) == 5
 
         async def test_should_return_default_50_movies_when_omitted(self, test_client):
-            movies = (await test_client.get("/api/movies")).json()
+            movies = (await test_client.get("/api/v1/movies")).json()
             assert len(movies) == 50
 
     class TestOffsetParam:
@@ -235,13 +235,13 @@ class TestGetMovies:
             await test_db_session.commit()
 
         async def test_should_skip_movies_when_provided(self, test_client):
-            first = (await test_client.get("/api/movies", params={"limit": 1, "offset": 0})).json()
-            second = (await test_client.get("/api/movies", params={"limit": 1, "offset": 1})).json()
+            first = (await test_client.get("/api/v1/movies", params={"limit": 1, "offset": 0})).json()
+            second = (await test_client.get("/api/v1/movies", params={"limit": 1, "offset": 1})).json()
             assert first[0]["id"] != second[0]["id"]
 
         async def test_should_start_from_beginning_when_omitted(self, test_client):
-            without_offset = (await test_client.get("/api/movies", params={"limit": 1})).json()
-            with_zero_offset = (await test_client.get("/api/movies", params={"limit": 1, "offset": 0})).json()
+            without_offset = (await test_client.get("/api/v1/movies", params={"limit": 1})).json()
+            with_zero_offset = (await test_client.get("/api/v1/movies", params={"limit": 1, "offset": 0})).json()
             assert without_offset[0]["id"] == with_zero_offset[0]["id"]
 
     class TestSortParams:
@@ -266,22 +266,22 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_sort_by_average_rating_desc_by_default(self, test_client):
-                movies = (await test_client.get("/api/movies")).json()
+                movies = (await test_client.get("/api/v1/movies")).json()
                 assert len(movies) == 3
                 assert [m["id"] for m in movies] == ["tt0000001", "tt0000002", "tt0000003"]
 
             async def test_should_sort_by_num_votes_when_requested(self, test_client):
-                movies = (await test_client.get("/api/movies", params={"sort_by": "num_votes"})).json()
+                movies = (await test_client.get("/api/v1/movies", params={"sort_by": "num_votes"})).json()
                 assert len(movies) == 3
                 assert [m["id"] for m in movies] == ["tt0000002", "tt0000003", "tt0000001"]
 
             async def test_should_sort_by_start_year_when_requested(self, test_client):
-                movies = (await test_client.get("/api/movies", params={"sort_by": "start_year"})).json()
+                movies = (await test_client.get("/api/v1/movies", params={"sort_by": "start_year"})).json()
                 assert len(movies) == 3
                 assert [m["id"] for m in movies] == ["tt0000001", "tt0000003", "tt0000002"]
 
             async def test_should_reject_invalid_sort_by_value(self, test_client):
-                response = await test_client.get("/api/movies", params={"sort_by": "invalid"})
+                response = await test_client.get("/api/v1/movies", params={"sort_by": "invalid"})
                 assert response.status_code == 422
 
         class TestSortDirectionParam:
@@ -291,18 +291,18 @@ class TestGetMovies:
                 await test_db_session.commit()
 
             async def test_should_sort_descending_by_default(self, test_client):
-                movies = (await test_client.get("/api/movies")).json()
+                movies = (await test_client.get("/api/v1/movies")).json()
                 assert len(movies) == 3
                 assert [m["id"] for m in movies] == ["tt0000001", "tt0000002", "tt0000003"]
 
             async def test_should_sort_ascending_when_requested(self, test_client):
-                movies = (await test_client.get("/api/movies",
+                movies = (await test_client.get("/api/v1/movies",
                     params={"sort_direction": "asc"})).json()
                 assert len(movies) == 3
                 assert [m["id"] for m in movies] == ["tt0000003", "tt0000002", "tt0000001"]
 
             async def test_should_reject_invalid_sort_direction_value(self, test_client):
-                response = await test_client.get("/api/movies", params={"sort_direction": "invalid"})
+                response = await test_client.get("/api/v1/movies", params={"sort_direction": "invalid"})
                 assert response.status_code == 422
 
 
@@ -318,7 +318,7 @@ class TestGetMoviesStat:
             await test_db_session.commit()
 
         async def test_should_return_200(self, test_client):
-            response = await test_client.get("/api/movies/stat")
+            response = await test_client.get("/api/v1/movies/stat")
             assert response.status_code == 200
 
     class TestWithData:
@@ -332,16 +332,16 @@ class TestGetMoviesStat:
             await test_db_session.commit()
 
         async def test_should_return_positive_total_count(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert data["total_count"] > 0
 
         async def test_should_return_float_average_rating(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert isinstance(data["average_rating"], float)
             assert 1.0 <= data["average_rating"] <= 10.0
 
         async def test_should_return_positive_total_votes(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert data["total_votes"] > 0
 
     class TestRatingDistribution:
@@ -356,14 +356,14 @@ class TestGetMoviesStat:
             await test_db_session.commit()
 
         async def test_should_return_9_buckets(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert len(data["rating_distribution"]) == 9
 
         async def test_should_use_interval_labels(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             labels = [b["label"] for b in data["rating_distribution"]]
             assert labels == EXPECTED_DISTRIBUTION_LABELS
 
         async def test_should_have_counts_summing_to_total_count(self, test_client):
-            data = (await test_client.get("/api/movies/stat")).json()
+            data = (await test_client.get("/api/v1/movies/stat")).json()
             assert sum(b["count"] for b in data["rating_distribution"]) == data["total_count"]

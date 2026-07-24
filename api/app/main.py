@@ -37,9 +37,9 @@ app.add_middleware(
 )
 
 
-app.include_router(movies_router, prefix="/api")
-app.include_router(movies_stat_router, prefix="/api")
-app.include_router(intent_router, prefix="/api")
+app.include_router(movies_router, prefix="/api/v1")
+app.include_router(movies_stat_router, prefix="/api/v1")
+app.include_router(intent_router, prefix="/api/v1")
 
 
 @app.exception_handler(ValidationError)
