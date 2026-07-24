@@ -16,6 +16,18 @@ This project follows 5 stages :
 
 Currently working on **STAGE 4 - Deployment**.
 
+# AI-assisted development methodology
+
+This project was built with AI coding assistants (primarily Claude Code), following a structured human-in-the-loop approach designed to keep the human developer in control of architecture and quality decisions.
+
+Key practices applied throughout:
+  - **Two execution modes** — Standard (agent autonomy) or Strict Maintainer (ReAct: align → plan → code → verify, with human approval at each gate). Chosen explicitly per task.
+  - **Reason before Act** — In Strict mode, design decisions are approved before any file is touched.
+  - **Persistent plans** — Each non-trivial feature produces a timestamped `plans/` file before edits, making the decision trail auditable across sessions.
+  - **Soft QA gates** — `/skill-verifying-code` and `/skill-verifying-test` produce a rule-by-rule binary verdict (✅/❌) before any task is marked done. ⚠️ Enforcement relies on the agent respecting the verdict rather than a hard technical block — a known limitation, with hooks and CI branch protection identified as the next step toward hard gates.
+  - **Hard limits on agent autonomy** — No commits, max 3 files per task, escalate tio user after 2 failed verifications.
+  - **Agent-agnostic by design** — `AGENTS.md` defines rules applicable to any AI coding assistant; `CLAUDE.md` adds Claude Code-specific affordances. `.claude/commands/` defines reusable skills (`/skill-coding`, `/skill-verifying-code`, `/skill-verifying-test`, etc.) invoked at fixed points in the workflow.
+
 # Stack
 
 | Layer | Technology |
