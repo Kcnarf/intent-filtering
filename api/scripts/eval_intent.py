@@ -38,12 +38,12 @@ CF_BASE = FilterParamsBody(
 
 CASES: list[Case] = [
     Case(
-        name="genres_or / full description",
+        name="genres_or / bare mention (default: update)",
         current=CF_BASE,
         intent_text="sci-fi movies",
         expected=FilterParamsBody(
-            genres_or=["Sci-Fi"], genres_and=[],
-            year_min=None, year_max=None, rating_min=None, votes_min=None,
+            genres_or=["Sci-Fi"], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
         ),
         message_check=MessageCheck.NONE,
     ),
@@ -58,12 +58,12 @@ CASES: list[Case] = [
         message_check=MessageCheck.NONE,
     ),
     Case(
-        name="genres_and / full description",
+        name="genres_and / bare mention (default: update)",
         current=CF_BASE,
         intent_text="movies that are both action and history",
         expected=FilterParamsBody(
-            genres_or=[], genres_and=["Action", "History"],
-            year_min=None, year_max=None, rating_min=None, votes_min=None,
+            genres_or=["Comedy"], genres_and=["Action", "History"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
         ),
         message_check=MessageCheck.NONE,
     ),
@@ -78,12 +78,58 @@ CASES: list[Case] = [
         message_check=MessageCheck.NONE,
     ),
     Case(
-        name="year_min / full description",
+        name="genres_or / remove single value",
+        current=FilterParamsBody(
+            genres_or=["Comedy", "Documentary"], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
+        ),
+        intent_text="remove documentaries",
+        expected=FilterParamsBody(
+            genres_or=["Comedy"], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
+        ),
+        message_check=MessageCheck.NONE,
+    ),
+    Case(
+        name="genres_and / remove single value",
+        current=FilterParamsBody(
+            genres_or=["Comedy"], genres_and=["War", "Drama"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
+        ),
+        intent_text="it no longer needs to be a drama",
+        expected=FilterParamsBody(
+            genres_or=["Comedy"], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
+        ),
+        message_check=MessageCheck.NONE,
+    ),
+    Case(
+        name="genres_or / remove only value",
+        current=CF_BASE,
+        intent_text="remove the comedy genre filter",
+        expected=FilterParamsBody(
+            genres_or=[], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
+        ),
+        message_check=MessageCheck.NONE,
+    ),
+    Case(
+        name="genres_and / remove only value",
+        current=CF_BASE,
+        intent_text="it doesn't need to be a war movie anymore",
+        expected=FilterParamsBody(
+            genres_or=["Comedy"], genres_and=[],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=100000,
+        ),
+        message_check=MessageCheck.NONE,
+    ),
+    Case(
+        name="year_min / bare mention (default: update)",
         current=CF_BASE,
         intent_text="movies from 2010 onward",
         expected=FilterParamsBody(
-            genres_or=[], genres_and=[],
-            year_min=2010, year_max=None, rating_min=None, votes_min=None,
+            genres_or=["Comedy"], genres_and=["War"],
+            year_min=2010, year_max=None, rating_min=6.0, votes_min=100000,
         ),
         message_check=MessageCheck.NONE,
     ),
@@ -98,12 +144,12 @@ CASES: list[Case] = [
         message_check=MessageCheck.NONE,
     ),
     Case(
-        name="year_max / full description",
+        name="year_max / bare mention (default: update)",
         current=CF_BASE,
         intent_text="movies released up to 2005",
         expected=FilterParamsBody(
-            genres_or=[], genres_and=[],
-            year_min=None, year_max=2005, rating_min=None, votes_min=None,
+            genres_or=["Comedy"], genres_and=["War"],
+            year_min=1990, year_max=2005, rating_min=6.0, votes_min=100000,
         ),
         message_check=MessageCheck.NONE,
     ),
@@ -118,12 +164,12 @@ CASES: list[Case] = [
         message_check=MessageCheck.NONE,
     ),
     Case(
-        name="rating_min / full description",
+        name="rating_min / bare mention (default: update)",
         current=CF_BASE,
         intent_text="movies rated at least 8",
         expected=FilterParamsBody(
-            genres_or=[], genres_and=[],
-            year_min=None, year_max=None, rating_min=8.0, votes_min=None,
+            genres_or=["Comedy"], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=8.0, votes_min=100000,
         ),
         message_check=MessageCheck.NONE,
     ),
@@ -138,12 +184,12 @@ CASES: list[Case] = [
         message_check=MessageCheck.NONE,
     ),
     Case(
-        name="votes_min / full description",
+        name="votes_min / bare mention (default: update)",
         current=CF_BASE,
         intent_text="movies with at least 500000 votes",
         expected=FilterParamsBody(
-            genres_or=[], genres_and=[],
-            year_min=None, year_max=None, rating_min=None, votes_min=500000,
+            genres_or=["Comedy"], genres_and=["War"],
+            year_min=1990, year_max=1999, rating_min=6.0, votes_min=500000,
         ),
         message_check=MessageCheck.NONE,
     ),
@@ -164,6 +210,26 @@ CASES: list[Case] = [
         expected=FilterParamsBody(
             genres_or=["Comedy"], genres_and=["War"],
             year_min=None, year_max=None, rating_min=6.0, votes_min=100000,
+        ),
+        message_check=MessageCheck.NONE,
+    ),
+    Case(
+        name="explicit reset / single criterion",
+        current=CF_BASE,
+        intent_text="reset filters and only show sci-fi movies",
+        expected=FilterParamsBody(
+            genres_or=["Sci-Fi"], genres_and=[],
+            year_min=None, year_max=None, rating_min=None, votes_min=None,
+        ),
+        message_check=MessageCheck.NONE,
+    ),
+    Case(
+        name="explicit reset / multiple criteria",
+        current=CF_BASE,
+        intent_text="reset filters and select movies from the 90s",
+        expected=FilterParamsBody(
+            genres_or=[], genres_and=[],
+            year_min=1990, year_max=1999, rating_min=None, votes_min=None,
         ),
         message_check=MessageCheck.NONE,
     ),
