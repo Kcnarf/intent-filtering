@@ -121,6 +121,7 @@ api/
       intent.py       GET /api/v1/intent (Stage 3)
   scripts/
     etl.py            one-time ETL: download IMDb TSVs → SQLite
+    eval_intent.py    golden-dataset regression script evaluating LLM intent-extraction behavior (real API calls, run manually)
   tests/
     conftest.py       shared async client fixture
     test_main.py      GET /health, CORS middleware
@@ -169,6 +170,10 @@ uv run uvicorn app.main:app --reload
 
 # Run tests
 uv run pytest
+
+# Evaluate intent-extraction LLM behavior against the golden dataset
+# (real Anthropic API calls — run whenever the model/provider/prompt changes)
+uv run python scripts/eval_intent.py
 
 # ── Frontend (from ./frontend/) ───────────────────────────────
 # Install dependencies

@@ -78,6 +78,8 @@ pnpm install
 
 Testing conventions are defined in [AGENTS.md](AGENTS.md) and the available skills (`/skill-testing` for test conventions, `/skill-verifying-test` for verification). Please follow these conventions when writing tests for your contributions.
 
+If your change touches the `/api/v1/intent` system prompt or LLM behavior, also run the golden-dataset regression script (`uv run python scripts/eval_intent.py` from `api/`) — it makes real Anthropic API calls, so run it manually rather than in CI.
+
 ## Proposing Code Changes
 
 1. `git clone https://github.com/Kcnarf/intent-filtering.git`

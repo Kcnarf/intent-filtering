@@ -51,6 +51,7 @@ Built with Claude Code following a structured human-in-the-loop approach where t
 ./api/                  backend
   scripts/              ETL and utility scripts
     etl.py              downloads IMDb TSVs, builds the SQLite database
+    eval_intent.py      golden-dataset regression script evaluating LLM intent-extraction behavior (real API calls)
   data/                 gitignored — generated locally by running etl.py
     imdb.db             SQLite database
 ./frontend/             frontend SPA (Next.js, App Router)
@@ -120,6 +121,11 @@ uv run uvicorn app.main:app --reload
 Run the test suite:
 ```bash
 uv run pytest
+```
+
+Evaluate the intent-extraction LLM behavior against the golden dataset (makes real Anthropic API calls — run whenever the model, provider, or system prompt changes):
+```bash
+uv run python scripts/eval_intent.py
 ```
 
 Install frontend dependencies and launch the frontend:
