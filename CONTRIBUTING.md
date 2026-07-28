@@ -35,32 +35,72 @@ Questions or need clarification? Feel free to [open a discussion](https://github
 
 ## Development Setup
 
-**Requirements:** TODO
+### Backend Requirements
 
+- Python 3.12 (installed via `uv`)
+- `uv` — Python installer and dependency manager
+
+If `uv` is not yet installed, use the standalone installer:
 ```bash
-yarn install            # Install dependencies
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
-TODO : replace above commands with project-specific ones
+
+Then install Python 3.12:
+```bash
+uv python install 3.12
+```
+
+### Frontend Requirements
+
+- Node.js ≥ 18
+- `pnpm` — frontend package manager
+
+If `pnpm` is not yet installed:
+```bash
+npm install -g pnpm
+```
+
+### Installation
+
+Install backend dependencies:
+```bash
+cd api
+uv sync
+```
+
+Install frontend dependencies:
+```bash
+cd frontend
+pnpm install
+```
 
 ## Testing
 
-Please see [TESTING.md](TESTING.md) for detailed information on our testing practices, conventions, and how to write tests for your contributions.
+Testing conventions are defined in [AGENTS.md](AGENTS.md) and the available skills (`/skill-testing` for test conventions, `/skill-verifying-test` for verification). Please follow these conventions when writing tests for your contributions.
 
 ## Proposing Code Changes
 
 1. `git clone https://github.com/Kcnarf/intent-filtering.git`
-2. `yarn install` (TODO: replace with project-specific)
+2. Install dependencies:
+   - Backend: `cd api && uv sync`
+   - Frontend: `cd frontend && pnpm install`
 3. Make your changes, then:
-   - `yarn test` to check for side effects (TODO: replace with project-specific)
+   - Backend tests: `cd api && uv run pytest`
+   - Frontend: follow coding and testing conventions (see [Conventions](#conventions) below)
    - Add or update tests if introducing new API or behavior
 4. `git commit` with an adequate message (see [Commit Messages](#commit-messages) below)
 5. `git push`
-6. Open a pull request against the main branch on GitHub :
-  - GitHub will automatically run tests on Node 18 and Node 20 — all checks must pass
+6. Open a pull request against the main branch on GitHub:
+   - GitHub will automatically run tests on Python 3.12 (backend) and Node.js 18+ (frontend) — all checks must pass
    - A maintainer will review your changes and provide feedback
    - Once approved, your PR will be merged
 
-Note: You don't need to worry about code style — focus on functionality and tests.
+## Conventions
+
+This project enforces coding and testing conventions via skills and verification checklists:
+- **Coding conventions:** Invoke `/skill-coding` before implementation; verify with `/skill-verifying-code` afterward
+- **Testing conventions:** Invoke `/skill-testing` before writing tests; verify with `/skill-verifying-test` afterward
+- See [AGENTS.md](AGENTS.md) for the complete AI-assisted workflow and project guidelines
 
 ## Commit Messages
 
