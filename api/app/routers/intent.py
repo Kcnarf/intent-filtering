@@ -113,25 +113,7 @@ def reset_daily_cap() -> None:
     _daily_cap.reset()
 
 
-@router.get("/intent", response_model=IntentOut)
-@limiter.limit("10/minute")
-async def get_intent(
-    request: Request,
-    intent_text: str,
-    current_filters: FilterParams = Depends(),
-) -> IntentOut:
-    if not _daily_cap.try_consume(settings.intent_daily_cap):
-        raise HTTPException(status_code=429, detail="Daily request limit reached. Please try again tomorrow.")
-
-    current_filters_dict = {
-        "genres_or": current_filters.genres_or,
-        "genres_and": current_filters.genres_and,
-        "year_min": current_filters.year_min,
-        "year_max": current_filters.year_max,
-        "rating_min": current_filters.rating_min,
-        "votes_min": current_filters.votes_min,
-    }
-
+async def extract_filters(current_filters: FilterParamsBody, intent_text: str) -> IntentOut:
     client = anthropic.AsyncAnthropic(api_key=settings.llm_api_key)
     response = await client.messages.create(
         model="claude-haiku-4-5-20251001",
@@ -143,16 +125,14 @@ async def get_intent(
             {
                 "role": "user",
                 "content": (
-                    f"Current filters: {json.dumps(current_filters_dict)}\n\n"
+                    f"Current filters: {json.dumps(current_filters.model_dump())}\n\n"
                     f"User intent: {intent_text}"
                 ),
             }
         ],
     )
-
     tool_use = next(b for b in response.content if b.type == "tool_use")
     inp = tool_use.input
-
     return IntentOut(
         filters=FilterParamsBody(
             genres_or=inp.get("genres_or", []),
@@ -164,3 +144,24 @@ async def get_intent(
         ),
         message=inp.get("message"),
     )
+
+
+@router.get("/intent", response_model=IntentOut)
+@limiter.limit("10/minute")
+async def get_intent(
+    request: Request,
+    intent_text: str,
+    current_filters: FilterParams = Depends(),
+) -> IntentOut:
+    if not _daily_cap.try_consume(settings.intent_daily_cap):
+        raise HTTPException(status_code=429, detail="Daily request limit reached. Please try again tomorrow.")
+
+    current_filters_body = FilterParamsBody(
+        genres_or=current_filters.genres_or,
+        genres_and=current_filters.genres_and,
+        year_min=current_filters.year_min,
+        year_max=current_filters.year_max,
+        rating_min=current_filters.rating_min,
+        votes_min=current_filters.votes_min,
+    )
+    return await extract_filters(current_filters_body, intent_text)
