@@ -4,6 +4,8 @@ Single Page App experimenting NLP-based intent filtering on IMDB
 
 The goal of this project is to replace traditional filters (checkbox, dropdowns, ...) by a text area where the user defines its filters in natural language, in order to ease User experience.
 
+![ui guide](./img/ui_guide.png)
+
 # Stages of the project
 
 This project follows 5 stages :
